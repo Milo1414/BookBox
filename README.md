@@ -28,6 +28,18 @@ Nunca uses la `service_role` key en el frontend. No commitees `.env`.
 
 Sin estas variables la app sigue abriendo en modo local (`localStorage` + seed), para no perder la biblioteca actual.
 
+## Journal de trading
+
+La sección **Journal** usa la misma cuenta de Supabase que la biblioteca.
+Para probarla, aplica `supabase/migrations/006_trading_journal.sql` en un Supabase
+de desarrollo con Storage habilitado y configura las variables de entorno para ese proyecto.
+La migración crea tablas del journal y un bucket privado para las capturas.
+
+Registra cada operación con su P/L realizado en USD: positivo para ganancia,
+negativo para pérdida y cero para break-even. El calendario suma los importes
+por fecha de operación, semana de lunes a domingo y mes calendario. El campo
+ToE conserva la hora que ingresaste, sin convertirla a otra zona horaria.
+
 ## Configurar Supabase desde cero
 
 1. Creá un proyecto en [Supabase](https://supabase.com).

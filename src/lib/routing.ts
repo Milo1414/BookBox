@@ -4,6 +4,7 @@ export type AppRoute =
   | { page: 'wishlist' }
   | { page: 'discover' }
   | { page: 'profile' }
+  | { page: 'journal' }
   | { page: 'detail'; id: string }
   | { page: 'form'; id?: string }
   | { page: 'epub'; id?: string }
@@ -16,6 +17,7 @@ export function parsePath(pathname: string): AppRoute {
   if (path === '/deseados') return { page: 'wishlist' }
   if (path === '/descubrir') return { page: 'discover' }
   if (path === '/perfil') return { page: 'profile' }
+  if (path === '/journal') return { page: 'journal' }
   if (path === '/agregar') return { page: 'form' }
   if (path === '/subir-epub') return { page: 'epub' }
 

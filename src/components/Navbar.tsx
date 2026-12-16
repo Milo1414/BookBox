@@ -8,7 +8,7 @@ import { LoginModal } from './LoginModal'
 import { SearchOverlay } from './SearchOverlay'
 
 interface NavbarProps {
-  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'other'
+  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'journal' | 'other'
 }
 
 const links = [
@@ -16,6 +16,7 @@ const links = [
   { id: 'library' as const, href: '/biblioteca', label: 'Biblioteca' },
   { id: 'wishlist' as const, href: '/deseados', label: 'Deseados' },
   { id: 'discover' as const, href: '/descubrir', label: 'Descubrir' },
+  { id: 'journal' as const, href: '/journal', label: 'Journal' },
 ]
 
 export function Navbar({ current }: NavbarProps) {
@@ -43,6 +44,7 @@ export function Navbar({ current }: NavbarProps) {
             key={link.id}
             href={link.href}
             className={current === link.id ? 'is-active' : ''}
+            aria-current={current === link.id ? 'page' : undefined}
             onClick={(event) => {
               event.preventDefault()
               navigate(link.href)

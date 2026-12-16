@@ -1,0 +1,404 @@
+.journal-calendar {
+  margin-top: 1.6rem;
+  padding: 1.1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.journal-cal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.journal-cal-heading-copy {
+  min-width: 0;
+}
+
+.journal-cal-title {
+  font-size: 1.55rem;
+}
+
+.journal-cal-caption {
+  max-width: 46rem;
+  margin-top: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.journal-cal-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.journal-cal-nav,
+.journal-cal-today {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.journal-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+}
+
+.journal-cal-nav .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.journal-cal-chevron.is-previous {
+  transform: rotate(180deg);
+}
+
+.journal-cal-today {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.journal-cal-nav:hover,
+.journal-cal-today:hover:not(:disabled) {
+  border-color: rgba(219, 164, 108, 0.4);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.journal-cal-today:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.journal-cal-scroll {
+  margin-top: 1rem;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.journal-cal-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.journal-cal-grid {
+  width: 100%;
+  min-width: 21rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.journal-cal-weekday {
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-faint);
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.journal-cal-day {
+  height: 3.4rem;
+  padding: 0.3rem 0.3rem 0.35rem;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+
+.journal-cal-day:last-child {
+  border-right: 0;
+}
+
+.journal-cal-day.is-outside {
+  background: rgba(244, 239, 232, 0.02);
+}
+
+.journal-cal-day.is-today {
+  background: var(--accent-soft);
+}
+
+.journal-cal-day.is-today .journal-cal-day-number {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.journal-cal-day-number {
+  display: block;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.journal-cal-amount {
+  display: block;
+  margin-top: 0.22rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.journal-cal-amount.is-positive,
+.journal-cal-week-amount.is-positive,
+.journal-cal-total-amount.is-positive {
+  color: var(--read);
+}
+
+.journal-cal-amount.is-negative,
+.journal-cal-week-amount.is-negative,
+.journal-cal-total-amount.is-negative {
+  color: var(--danger);
+}
+
+.journal-cal-amount.is-zero,
+.journal-cal-week-amount.is-zero,
+.journal-cal-total-amount.is-zero {
+  color: var(--text-muted);
+}
+
+.journal-cal-week-total td {
+  padding: 0.32rem 0.45rem;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+.journal-cal-week-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.journal-cal-week-label {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.journal-cal-week-amount {
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.journal-cal-footer {
+  margin-top: 1rem;
+}
+
+.journal-cal-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.journal-cal-total-label {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.journal-cal-total-hint {
+  margin-top: 0.15rem;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.journal-cal-total-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.journal-cal-total-amount {
+  font-family: var(--font-ui);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.journal-cal-total-status {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.journal-cal-total-status.is-positive {
+  background: rgba(125, 186, 138, 0.12);
+  color: var(--read);
+}
+
+.journal-cal-total-status.is-negative {
+  background: rgba(217, 122, 106, 0.12);
+  color: var(--danger);
+}
+
+.journal-cal-total-status.is-zero {
+  color: var(--text-muted);
+}
+
+.journal-cal-outcome {
+  margin-top: 0.7rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.journal-cal-outcome.is-empty,
+.journal-cal-outcome.is-break-even {
+  padding: 0.6rem 0.75rem;
+  border-left: 2px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+
+.journal-cal-outcome.is-break-even {
+  border-left-color: var(--medium);
+}
+
+.journal-cal-warning {
+  margin-top: 0.6rem;
+  color: var(--danger);
+  font-size: 0.76rem;
+}
+
+.journal-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  color: var(--text-faint);
+  font-size: 0.74rem;
+  list-style: none;
+}
+
+.journal-cal-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.journal-cal-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.journal-cal-dot.is-positive {
+  background: var(--read);
+}
+
+.journal-cal-dot.is-negative {
+  background: var(--danger);
+}
+
+.journal-cal-dot.is-zero {
+  background: var(--text-muted);
+}
+
+.journal-cal-scroll-hint {
+  display: none;
+  margin-top: 0.4rem;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 640px) {
+  .journal-calendar {
+    padding: 0.85rem 0.65rem;
+  }
+
+  .journal-cal-title {
+    font-size: 1.35rem;
+  }
+
+  .journal-cal-caption {
+    font-size: 0.78rem;
+  }
+
+  .journal-cal-nav {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .journal-cal-today {
+    padding: 0.55rem 0.9rem;
+  }
+
+  .journal-cal-weekday {
+    padding: 0.3rem 0.12rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
+  }
+
+  .journal-cal-day {
+    height: 3rem;
+    padding: 0.25rem 0.15rem 0.3rem;
+  }
+
+  .journal-cal-day-number {
+    font-size: 0.66rem;
+  }
+
+  .journal-cal-amount {
+    font-size: clamp(0.6rem, 2.5vw, 0.7rem);
+    letter-spacing: -0.02em;
+  }
+
+  .journal-cal-week-total td {
+    padding: 0.3rem 0.35rem;
+  }
+
+  .journal-cal-week-label {
+    font-size: 0.68rem;
+  }
+
+  .journal-cal-week-amount {
+    font-size: 0.72rem;
+  }
+
+  .journal-cal-total {
+    padding: 0.75rem 0.8rem;
+  }
+
+  .journal-cal-total-amount {
+    font-size: 1.3rem;
+  }
+
+  .journal-cal-scroll-hint {
+    display: block;
+  }
+}

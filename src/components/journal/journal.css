@@ -1,0 +1,149 @@
+.journal {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.journal-header,
+.journal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.journal-actions {
+  justify-content: flex-start;
+}
+
+.journal-actions:has(.field) {
+  align-items: end;
+}
+
+.journal-panel {
+  min-width: 0;
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--bg-elevated);
+}
+
+.journal-panel h2 {
+  margin: 0 0 0.85rem;
+}
+
+.journal-form,
+.journal-form-content,
+.journal-fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.journal-form-content {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.journal-form h2,
+.journal-summary {
+  margin-bottom: 0;
+}
+
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.85rem;
+}
+
+.journal-fieldset {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+}
+
+.journal-fieldset legend {
+  padding: 0 0.35rem;
+}
+
+.journal-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.journal-choices label,
+.journal-checklist label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.journal-choices label {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--bg-soft);
+}
+
+.journal-checklist {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.journal-preview {
+  max-width: 100%;
+  max-height: 30rem;
+  object-fit: contain;
+}
+
+.journal-table-wrap {
+  overflow-x: auto;
+}
+
+.journal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-table th,
+.journal-table td {
+  padding: 0.7rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.journal-table time,
+.journal-table button {
+  white-space: nowrap;
+}
+
+.journal-table small {
+  display: block;
+  color: var(--text-muted);
+}
+
+.journal-option-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journal-option-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--bg-soft);
+}
+
+.journal-option-list li[draggable='true'] {
+  cursor: grab;
+}

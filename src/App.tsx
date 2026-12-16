@@ -11,16 +11,18 @@ import { parsePath, type AppRoute } from './lib/routing'
 import { MobileTabBar } from './components/MobileTabBar'
 import { Discover } from './pages/Discover'
 import { Home } from './pages/Home'
+import { Journal } from './pages/Journal'
 import { Library } from './pages/Library'
 import { Profile } from './pages/Profile'
 import { Wishlist } from './pages/Wishlist'
 
-function navState(route: AppRoute): 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'other' {
+function navState(route: AppRoute): 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'journal' | 'other' {
   if (route.page === 'home') return 'home'
   if (route.page === 'library') return 'library'
   if (route.page === 'wishlist') return 'wishlist'
   if (route.page === 'discover') return 'discover'
   if (route.page === 'profile') return 'profile'
+  if (route.page === 'journal') return 'journal'
   return 'other'
 }
 
@@ -47,7 +49,9 @@ export default function App() {
 
   const adminOnly = route.page === 'form' || route.page === 'epub'
   let content = null
-  if (authLoading || loading) {
+  if (!authLoading && route.page === 'journal') {
+    content = <Journal />
+  } else if (authLoading || loading) {
     content = (
       <div className="page">
         <div className="empty-state">
@@ -80,7 +84,7 @@ export default function App() {
       <Navbar current={navState(route)} />
       <main>
         <OfflineBanner />
-        {isAdmin ? <MigrationBanner /> : null}
+        {isAdmin && route.page !== 'journal' ? <MigrationBanner /> : null}
         {content}
       </main>
       {toast ? <Toast message={toast.message} onDismiss={dismissToast} /> : null}

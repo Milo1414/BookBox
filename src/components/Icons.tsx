@@ -77,6 +77,14 @@ export function IconCompass({ className }: IconProps) {
   )
 }
 
+export function IconChart({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 3v18h18M7 15l4-5 4 3 5-6" />
+    </svg>
+  )
+}
+
 export function IconClock({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">

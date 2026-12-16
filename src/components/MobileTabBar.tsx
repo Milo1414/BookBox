@@ -1,8 +1,8 @@
 import { navigate } from '../lib/routing'
-import { IconCompass, IconHeart, IconHome, IconLibrary } from './Icons'
+import { IconChart, IconCompass, IconHeart, IconHome, IconLibrary } from './Icons'
 
 interface MobileTabBarProps {
-  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'other'
+  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'journal' | 'other'
 }
 
 const tabs = [
@@ -10,6 +10,7 @@ const tabs = [
   { id: 'library' as const, href: '/biblioteca', label: 'Biblioteca', Icon: IconLibrary },
   { id: 'wishlist' as const, href: '/deseados', label: 'Deseados', Icon: IconHeart },
   { id: 'discover' as const, href: '/descubrir', label: 'Descubrir', Icon: IconCompass },
+  { id: 'journal' as const, href: '/journal', label: 'Journal', Icon: IconChart },
 ]
 
 export function MobileTabBar({ current }: MobileTabBarProps) {
@@ -23,6 +24,7 @@ export function MobileTabBar({ current }: MobileTabBarProps) {
             key={tab.id}
             href={tab.href}
             className={`tabbar-item ${active ? 'is-active' : ''}`}
+            aria-current={active ? 'page' : undefined}
             onClick={(event) => {
               event.preventDefault()
               navigate(tab.href)
