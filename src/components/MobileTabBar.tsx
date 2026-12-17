@@ -2,15 +2,15 @@ import { navigate } from '../lib/routing'
 import { IconChart, IconCompass, IconHeart, IconHome, IconLibrary } from './Icons'
 
 interface MobileTabBarProps {
-  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'journal' | 'other'
+  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'other'
 }
 
 const tabs = [
-  { id: 'home' as const, href: '/', label: 'Inicio', Icon: IconHome },
+  { id: 'home' as const, href: '/bookbox', label: 'Inicio', Icon: IconHome },
   { id: 'library' as const, href: '/biblioteca', label: 'Biblioteca', Icon: IconLibrary },
   { id: 'wishlist' as const, href: '/deseados', label: 'Deseados', Icon: IconHeart },
   { id: 'discover' as const, href: '/descubrir', label: 'Descubrir', Icon: IconCompass },
-  { id: 'journal' as const, href: '/journal', label: 'Journal', Icon: IconChart },
+  { id: 'journal' as const, href: '/', label: 'Milo OS', Icon: IconChart },
 ]
 
 export function MobileTabBar({ current }: MobileTabBarProps) {

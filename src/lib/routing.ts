@@ -12,12 +12,12 @@ export type AppRoute =
 
 export function parsePath(pathname: string): AppRoute {
   const path = pathname.replace(/\/+$/, '') || '/'
-  if (path === '/') return { page: 'home' }
+  if (path === '/' || path === '/journal') return { page: 'journal' }
+  if (path === '/bookbox') return { page: 'home' }
   if (path === '/biblioteca') return { page: 'library' }
   if (path === '/deseados') return { page: 'wishlist' }
   if (path === '/descubrir') return { page: 'discover' }
   if (path === '/perfil') return { page: 'profile' }
-  if (path === '/journal') return { page: 'journal' }
   if (path === '/agregar') return { page: 'form' }
   if (path === '/subir-epub') return { page: 'epub' }
 

@@ -4,6 +4,7 @@ import { BookForm } from './components/BookForm'
 import { EpubImport } from './components/EpubImport'
 import { MigrationBanner, OfflineBanner } from './components/Banners'
 import { Navbar } from './components/Navbar'
+import { JournalShell } from './components/journal/JournalShell'
 import { Toast } from './components/Toast'
 import { useAuth } from './context/AuthContext'
 import { useLibrary } from './context/LibraryContext'
@@ -16,13 +17,12 @@ import { Library } from './pages/Library'
 import { Profile } from './pages/Profile'
 import { Wishlist } from './pages/Wishlist'
 
-function navState(route: AppRoute): 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'journal' | 'other' {
+function navState(route: AppRoute): 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'other' {
   if (route.page === 'home') return 'home'
   if (route.page === 'library') return 'library'
   if (route.page === 'wishlist') return 'wishlist'
   if (route.page === 'discover') return 'discover'
   if (route.page === 'profile') return 'profile'
-  if (route.page === 'journal') return 'journal'
   return 'other'
 }
 
@@ -39,6 +39,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.title = route.page === 'journal' ? 'Journal de trading · Milo OS' : 'BookBox'
   }, [route])
 
   useEffect(() => {
@@ -47,11 +48,18 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [toast, dismissToast])
 
+  if (route.page === 'journal') {
+    return (
+      <JournalShell>
+        <OfflineBanner message="Sin conexión. El journal necesita internet para cargar y guardar operaciones." />
+        {authLoading ? <p role="status">Cargando journal…</p> : <Journal />}
+      </JournalShell>
+    )
+  }
+
   const adminOnly = route.page === 'form' || route.page === 'epub'
   let content = null
-  if (!authLoading && route.page === 'journal') {
-    content = <Journal />
-  } else if (authLoading || loading) {
+  if (authLoading || loading) {
     content = (
       <div className="page">
         <div className="empty-state">
@@ -61,7 +69,7 @@ export default function App() {
     )
   } else if (adminOnly && !isAdmin) {
     content = <MissingBook title="Necesitás ingresar" />
-  }   else if (route.page === 'home') content = <Home />
+  } else if (route.page === 'home') content = <Home />
   else if (route.page === 'library') content = <Library />
   else if (route.page === 'wishlist') content = <Wishlist />
   else if (route.page === 'discover') content = <Discover />
@@ -84,7 +92,7 @@ export default function App() {
       <Navbar current={navState(route)} />
       <main>
         <OfflineBanner />
-        {isAdmin && route.page !== 'journal' ? <MigrationBanner /> : null}
+        {isAdmin ? <MigrationBanner /> : null}
         {content}
       </main>
       {toast ? <Toast message={toast.message} onDismiss={dismissToast} /> : null}

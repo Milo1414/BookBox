@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   journalChecklist, journalInstruments, journalOutcomes, journalScreenshotKinds, journalToday,
   type JournalOptions, type JournalTrade,
 } from '../../lib/journal'
-import { getJournalScreenshotUrl } from '../../services/journal'
+import { TradeScreenshots } from './TradeScreenshots'
+import { ConfirmDialog } from '../ConfirmDialog'
 
 type ScreenshotFile = { file: File; kind: string }
 
@@ -12,6 +13,7 @@ interface TradeFormProps {
   options: JournalOptions
   onSave: (trade: JournalTrade, files: ScreenshotFile[]) => Promise<void>
   onCancel: () => void
+  onDelete?: () => Promise<void>
 }
 
 function toggle(values: string[], value: string): string[] {
@@ -39,27 +41,30 @@ function MultipleOptions({ label, options, values, onChange }: {
   )
 }
 
-export function TradeForm({ trade, options, onSave, onCancel }: TradeFormProps) {
+export function TradeForm({ trade, options, onSave, onCancel, onDelete }: TradeFormProps) {
+  const heading = useRef<HTMLHeadingElement>(null)
   const [id] = useState(() => trade?.id ?? crypto.randomUUID())
   const [entries, setEntries] = useState(trade?.entries ?? [])
   const [dol, setDol] = useState(trade?.dol ?? [])
   const [checklist, setChecklist] = useState(trade?.checklist ?? [])
   const [files, setFiles] = useState<ScreenshotFile[]>([])
   const [screenshotKind, setScreenshotKind] = useState(journalScreenshotKinds[0])
-  const [preview, setPreview] = useState<{ url: string; kind: string } | null>(null)
-  const [previewBusy, setPreviewBusy] = useState(false)
-  const [previewError, setPreviewError] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'saving' | 'deleting' | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    heading.current?.focus()
+  }, [])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy) return
+    if (busy || confirmDelete) return
     const fields = new FormData(event.currentTarget)
     const text = (name: string) => String(fields.get(name) ?? '').trim()
     const optionalNumber = (name: string) => text(name) === '' ? null : Number(text(name))
     setError('')
-    setBusy(true)
+    setBusy('saving')
     try {
       await onSave({
         id,
@@ -80,27 +85,28 @@ export function TradeForm({ trade, options, onSave, onCancel }: TradeFormProps) 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar la operación.')
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
 
-  async function showScreenshot(path: string, kind: string) {
-    setPreviewBusy(true)
-    setPreviewError(false)
-    setPreview(null)
+  async function removeTrade() {
+    if (busy || !onDelete) return
+    setConfirmDelete(false)
+    setError('')
+    setBusy('deleting')
     try {
-      setPreview({ url: await getJournalScreenshotUrl(path), kind })
-    } catch {
-      setPreviewError(true)
+      await onDelete()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar la operación.')
     } finally {
-      setPreviewBusy(false)
+      setBusy(null)
     }
   }
 
   return (
     <form className="journal-panel journal-form" onSubmit={submit}>
-      <h2>{trade ? 'Editar operación' : 'Nueva operación'}</h2>
-      <fieldset disabled={busy} className="journal-form-content">
+      <h2 ref={heading} tabIndex={-1}>{trade ? 'Editar operación' : 'Nueva operación'}</h2>
+      <fieldset disabled={busy !== null} className="journal-form-content">
         <div className="journal-grid">
           <label className="field">Fecha<input name="date" type="date" min="1000-01-01" max="9999-12-31"
             defaultValue={trade?.trade_date ?? journalToday()} required /></label>
@@ -160,22 +166,19 @@ export function TradeForm({ trade, options, onSave, onCancel }: TradeFormProps) 
               <button type="button" className="btn btn-ghost" onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}>Quitar adjunto</button>
             </li>
           ))}</ul>}
-          {trade?.screenshots.map(({ path, kind }) => (
-            <button key={path} type="button" className="btn btn-ghost" disabled={previewBusy} onClick={() => void showScreenshot(path, kind)}>
-              Ver captura: {kind}
-            </button>
-          ))}
-          {previewError && <p role="alert">No se pudo abrir la captura. Intenta nuevamente.</p>}
-          {preview && <a href={preview.url} target="_blank" rel="noreferrer">
-            <img className="journal-preview" src={preview.url} alt={`Captura: ${preview.kind}`} />
-          </a>}
+          {trade && <TradeScreenshots screenshots={trade.screenshots} />}
         </fieldset>
       </fieldset>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="journal-actions">
-        <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>Cancelar</button>
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar operación'}</button>
+        <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy !== null}>Cancelar</button>
+        <button type="submit" className="btn btn-primary" disabled={busy !== null}>{busy === 'saving' ? 'Guardando…' : 'Guardar operación'}</button>
+        {onDelete && <button type="button" className="btn btn-danger-ghost journal-delete-trade" disabled={busy !== null}
+          onClick={() => setConfirmDelete(true)}>{busy === 'deleting' ? 'Eliminando…' : 'Eliminar operación'}</button>}
       </div>
+      {confirmDelete && <ConfirmDialog title="Eliminar operación"
+        text="La operación se quitará del journal y del calendario. Esta acción no se puede deshacer."
+        confirmLabel="Eliminar" onConfirm={() => void removeTrade()} onCancel={() => setConfirmDelete(false)} />}
     </form>
   )
 }

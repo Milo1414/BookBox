@@ -32,7 +32,7 @@ export interface CalendarDay {
   year: number
   month: number
   day: number
-  /** 0 = Monday ... 6 = Sunday */
+  /** 0 = Monday ... 4 = Friday */
   weekdayIndex: number
   /** False for spillover days from the previous or next month. */
   inMonth: boolean
@@ -43,7 +43,7 @@ export interface CalendarDay {
 export interface CalendarWeek {
   startKey: string
   endKey: string
-  /** Always seven days, Monday to Sunday, including spillovers. */
+  /** Always five weekdays, Monday to Friday, including spillovers. */
   days: CalendarDay[]
   netCents: number
   tradeCount: number
@@ -56,7 +56,7 @@ export interface MonthCalendar {
   /** Net of trades dated inside this calendar month only. */
   monthNetCents: number
   monthTradeCount: number
-  /** Valid trades in the whole input, regardless of the shown month. */
+  /** Valid weekday trades in the whole input, regardless of the shown month. */
   allTradeCount: number
   /** Trades skipped because the date or amount was not usable. */
   ignoredTradeCount: number
@@ -66,7 +66,7 @@ export type PnlTone = 'positive' | 'negative' | 'zero'
 export type MonthOutcome = 'empty' | 'break-even' | 'profit' | 'loss'
 
 const MS_PER_DAY = 86_400_000
-const MONTH_NAMES = [
+export const MONTH_NAMES = [
   'enero',
   'febrero',
   'marzo',
@@ -83,7 +83,9 @@ const MONTH_NAMES = [
 const MONTH_NAMES_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'] as const
 const WEEKDAY_NAMES_LONG = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'] as const
 
-export const WEEKDAY_NAMES_SHORT = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'] as const
+export const WEEKDAY_NAMES_SHORT = ['lun', 'mar', 'mié', 'jue', 'vie'] as const
+const DAYS_PER_WEEK = 7
+const TRADING_DAYS = WEEKDAY_NAMES_SHORT.length
 
 const USD_FORMATTER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
@@ -241,6 +243,7 @@ export function buildMonthCalendar(
       ignoredTradeCount += 1
       continue
     }
+    if (mondayIndex(utcDayNumber(parts.year, parts.month, parts.day)) >= TRADING_DAYS) continue
     allTradeCount += 1
     const key = `${pad(parts.year, 4)}-${pad(parts.month)}-${pad(parts.day)}`
     const entry = totals.get(key) ?? { netCents: 0, tradeCount: 0 }
@@ -252,19 +255,20 @@ export function buildMonthCalendar(
   const firstDayNumber = utcDayNumber(year, month, 1)
   const nextMonthFirst = utcDayNumber(year, month + 1, 1)
   const lastDayNumber = nextMonthFirst - 1
-  const gridStart = firstDayNumber - mondayIndex(firstDayNumber)
-  const gridEnd = lastDayNumber + (6 - mondayIndex(lastDayNumber))
+  const firstWeekday = mondayIndex(firstDayNumber)
+  const firstMonday = firstDayNumber - firstWeekday
+  const gridStart = firstWeekday < TRADING_DAYS ? firstMonday : firstMonday + DAYS_PER_WEEK
 
   const weeks: CalendarWeek[] = []
   let monthNetCents = 0
   let monthTradeCount = 0
 
-  for (let weekStart = gridStart; weekStart <= gridEnd; weekStart += 7) {
+  for (let weekStart = gridStart; weekStart <= lastDayNumber; weekStart += DAYS_PER_WEEK) {
     const days: CalendarDay[] = []
     let weekNetCents = 0
     let weekTradeCount = 0
 
-    for (let offset = 0; offset < 7; offset += 1) {
+    for (let offset = 0; offset < TRADING_DAYS; offset += 1) {
       const dayNumber = weekStart + offset
       const parts = dayNumberToParts(dayNumber)
       const dateKey = dayNumberToKey(dayNumber)
@@ -294,7 +298,7 @@ export function buildMonthCalendar(
 
     weeks.push({
       startKey: dayNumberToKey(weekStart),
-      endKey: dayNumberToKey(weekStart + 6),
+      endKey: dayNumberToKey(weekStart + TRADING_DAYS - 1),
       days,
       netCents: weekNetCents,
       tradeCount: weekTradeCount,

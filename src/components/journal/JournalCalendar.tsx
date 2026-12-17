@@ -9,14 +9,15 @@ import {
   formatSignedUsd,
   formatWeekRange,
   localDateKey,
+  MONTH_NAMES,
   monthOutcome,
   pnlTone,
   shiftMonth,
   WEEKDAY_NAMES_SHORT,
   type CalendarWeek,
   type JournalTrade,
-  type MonthCalendar,
   type MonthOutcome,
+  type MonthView,
   type PnlTone,
 } from './calendarModel'
 import './journal-calendar.css'
@@ -38,44 +39,39 @@ const OUTCOME_LABELS: Record<MonthOutcome, string> = {
   loss: 'Pérdida neta',
 }
 
+const MIN_YEAR = 1000
+const MAX_YEAR = 9999
+
 function countLabel(count: number): string {
   return count === 1 ? '1 operación' : `${count} operaciones`
 }
 
-function outcomeMessage(outcome: MonthOutcome, calendar: MonthCalendar, monthSentence: string): string {
-  if (outcome === 'empty') {
-    return calendar.allTradeCount === 0
-      ? 'Todavía no hay operaciones registradas.'
-      : `Sin operaciones en ${monthSentence}. Selecciona otro mes.`
-  }
-  if (outcome === 'break-even') {
-    return `Mes en equilibrio: hay ${countLabel(calendar.monthTradeCount)} en ${monthSentence} y el neto es $0.00.`
-  }
-  return `${countLabel(calendar.monthTradeCount)} en ${monthSentence}.`
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-function WeekTotalRow({ week }: { week: CalendarWeek }) {
+function WeekTotalCell({ week }: { week: CalendarWeek }) {
   const tone = pnlTone(week.netCents)
   const spoken = week.tradeCount === 0 ? 'Sin operaciones' : TONE_WORDS[tone]
+  const weekToneClass = week.tradeCount === 0
+    ? ''
+    : week.netCents > 0
+      ? ' is-week-positive'
+      : ' is-week-negative'
   return (
-    <tr className="journal-cal-week-total">
-      <td colSpan={7}>
-        <div className="journal-cal-week-row">
-          <span className="journal-cal-week-label">Semana completa {formatWeekRange(week.startKey, week.endKey)}</span>
-          <span className={`journal-cal-week-amount is-${tone}`}>
-            <span className="sr-only">
-              {spoken}, {formatSignedUsd(week.netCents)}
-            </span>
-            <span aria-hidden="true">{formatSignedUsd(week.netCents)}</span>
-          </span>
-        </div>
-      </td>
-    </tr>
+    <td className={`journal-cal-day journal-cal-week-total${weekToneClass}`}>
+      <span className="journal-cal-day-number">{formatWeekRange(week.startKey, week.endKey)}</span>
+      <span className={`journal-cal-amount is-${tone}`}>
+        <span className="sr-only">{spoken}, {formatSignedUsd(week.netCents)}</span>
+        <span aria-hidden="true">{formatSignedUsd(week.netCents)}</span>
+      </span>
+    </td>
   )
 }
 
 export function JournalCalendar({ trades }: JournalCalendarProps) {
   const [view, setView] = useState(currentMonth)
+  const [yearInput, setYearInput] = useState(String(view.year))
   const calendar = useMemo(() => buildMonthCalendar(trades, view.year, view.month), [trades, view.year, view.month])
   const now = currentMonth()
   const todayKey = localDateKey(new Date())
@@ -85,53 +81,102 @@ export function JournalCalendar({ trades }: JournalCalendarProps) {
   const monthTone = pnlTone(calendar.monthNetCents)
   const isCurrentMonth = view.year === now.year && view.month === now.month
 
+  function goToMonth(next: MonthView) {
+    setView(next)
+    setYearInput(String(next.year))
+  }
+
   return (
     <section className="journal-calendar" aria-labelledby="journal-calendar-heading">
       <header className="journal-cal-header">
         <div className="journal-cal-heading-copy">
-          <p className="eyebrow">Diario de trading</p>
           <h2 id="journal-calendar-heading" className="journal-cal-title">
             {monthTitle}
           </h2>
           <p className="journal-cal-caption">
-            Resultado realizado por día, en USD. Las semanas van de lunes a domingo completos e incluyen días de los
-            meses vecinos.
+            P/L realizado en USD, de lunes a viernes. El total semanal incluye los días hábiles de meses vecinos.
           </p>
         </div>
-        <div className="journal-cal-nav-group" role="group" aria-label="Navegación por mes">
+        <div className="journal-cal-nav-group" role="group" aria-label="Cambiar un mes">
           <button
             type="button"
             className="journal-cal-nav"
             aria-label="Mes anterior"
-            onClick={() => setView((current) => shiftMonth(current, -1))}
+            onClick={() => goToMonth(shiftMonth(view, -1))}
+            disabled={view.year === MIN_YEAR && view.month === 1}
           >
             <IconChevron className="icon journal-cal-chevron is-previous" />
           </button>
           <button
             type="button"
+            className="journal-cal-nav"
+            aria-label="Mes siguiente"
+            onClick={() => goToMonth(shiftMonth(view, 1))}
+            disabled={view.year === MAX_YEAR && view.month === 12}
+          >
+            <IconChevron className="icon" />
+          </button>
+          <button
+            type="button"
             className="journal-cal-today"
-            onClick={() => setView(currentMonth())}
+            onClick={() => goToMonth(now)}
             disabled={isCurrentMonth}
           >
             Mes actual
           </button>
-          <button
-            type="button"
-            className="journal-cal-nav"
-            aria-label="Mes siguiente"
-            onClick={() => setView((current) => shiftMonth(current, 1))}
-          >
-            <IconChevron className="icon" />
-          </button>
         </div>
       </header>
 
-      <div className="journal-cal-scroll" role="region" aria-label={`Calendario de ${monthTitle}`} tabIndex={0}>
+      <div className="journal-cal-controls">
+        <div className="journal-cal-jump" role="group" aria-label="Elegir mes y año">
+          <label className="field">Mes
+            <select value={view.month} onChange={(event) => setView({ ...view, month: Number(event.target.value) })}>
+              {MONTH_NAMES.map((month, index) => (
+                <option key={month} value={index + 1}>{capitalize(month)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field">Año
+            <input type="number" inputMode="numeric" min={MIN_YEAR} max={MAX_YEAR}
+              value={yearInput} onBlur={() => setYearInput(String(view.year))} onChange={(event) => {
+                const value = event.target.value
+                setYearInput(value)
+                const year = Number(value)
+                if (Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR) {
+                  setView({ ...view, year })
+                }
+              }} />
+          </label>
+        </div>
+
+        <div className="journal-cal-total">
+          <div className="journal-cal-total-copy">
+            <p className="journal-cal-total-label">Total del mes</p>
+            <p className="journal-cal-total-hint">Solo operaciones de lunes a viernes en {monthSentence}.</p>
+          </div>
+          <div className="journal-cal-total-value">
+            <strong className={`journal-cal-total-amount is-${monthTone}`}>
+              <span className="sr-only">
+                {TONE_WORDS[monthTone]} {formatSignedUsd(calendar.monthNetCents)}
+              </span>
+              <span aria-hidden="true">{formatSignedUsd(calendar.monthNetCents)}</span>
+            </strong>
+            <span className={`journal-cal-total-status is-${monthTone}`}>{OUTCOME_LABELS[outcome]}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="journal-cal-grid-wrap">
         <table className="journal-cal-grid">
           <caption className="sr-only">
-            Resultado diario de {monthTitle}. Semanas completas de lunes a domingo, con días de los meses vecinos
-            cuando corresponde.
+            Resultado diario de {monthTitle}, de lunes a viernes, con el total al final de cada semana.
           </caption>
+          <colgroup>
+            {WEEKDAY_NAMES_SHORT.map((label) => (
+              <col key={label} className="journal-cal-col-day" />
+            ))}
+            <col className="journal-cal-col-week" />
+          </colgroup>
           <thead>
             <tr>
               {WEEKDAY_NAMES_SHORT.map((label) => (
@@ -139,6 +184,7 @@ export function JournalCalendar({ trades }: JournalCalendarProps) {
                   {label}
                 </th>
               ))}
+              <th scope="col" className="journal-cal-weekday">Total semanal</th>
             </tr>
           </thead>
           {calendar.weeks.map((week) => (
@@ -174,58 +220,20 @@ export function JournalCalendar({ trades }: JournalCalendarProps) {
                     </td>
                   )
                 })}
+                <WeekTotalCell week={week} />
               </tr>
-              <WeekTotalRow week={week} />
             </tbody>
           ))}
         </table>
       </div>
-      <p className="journal-cal-scroll-hint">Si el mes no cabe completo, desplaza el calendario hacia los lados.</p>
 
-      <footer className="journal-cal-footer">
-        <div className="journal-cal-total">
-          <div className="journal-cal-total-copy">
-            <p className="journal-cal-total-label">Total del mes</p>
-            <p className="journal-cal-total-hint">Solo operaciones con fecha en {monthSentence}.</p>
-          </div>
-          <div className="journal-cal-total-value">
-            <strong className={`journal-cal-total-amount is-${monthTone}`}>
-              <span className="sr-only">
-                {TONE_WORDS[monthTone]} {formatSignedUsd(calendar.monthNetCents)}
-              </span>
-              <span aria-hidden="true">{formatSignedUsd(calendar.monthNetCents)}</span>
-            </strong>
-            <span className={`journal-cal-total-status is-${monthTone}`}>{OUTCOME_LABELS[outcome]}</span>
-          </div>
-        </div>
-
-        <p className={`journal-cal-outcome is-${outcome}`} aria-live="polite">
-          {outcomeMessage(outcome, calendar, monthSentence)}
+      {calendar.ignoredTradeCount > 0 ? (
+        <p className="journal-cal-warning">
+          {calendar.ignoredTradeCount === 1
+            ? 'Se ignoró 1 operación con fecha o importe inválido.'
+            : `Se ignoraron ${calendar.ignoredTradeCount} operaciones con fecha o importe inválido.`}
         </p>
-
-        {calendar.ignoredTradeCount > 0 ? (
-          <p className="journal-cal-warning">
-            {calendar.ignoredTradeCount === 1
-              ? 'Se ignoró 1 operación con fecha o importe inválido.'
-              : `Se ignoraron ${calendar.ignoredTradeCount} operaciones con fecha o importe inválido.`}
-          </p>
-        ) : null}
-
-        <ul className="journal-cal-legend" aria-label="Referencias de color">
-          <li>
-            <span className="journal-cal-dot is-positive" aria-hidden="true" />
-            Ganancia
-          </li>
-          <li>
-            <span className="journal-cal-dot is-negative" aria-hidden="true" />
-            Pérdida
-          </li>
-          <li>
-            <span className="journal-cal-dot is-zero" aria-hidden="true" />
-            Sin cambios
-          </li>
-        </ul>
-      </footer>
+      ) : null}
     </section>
   )
 }

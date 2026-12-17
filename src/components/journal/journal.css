@@ -1,6 +1,209 @@
+.milo-shell {
+  color-scheme: light;
+  --bg: oklch(1 0 0);
+  --bg-elevated: oklch(1 0 0);
+  --bg-soft: oklch(0.97 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --text: oklch(0.145 0 0);
+  --text-muted: oklch(0.49 0 0);
+  --text-faint: var(--text-muted);
+  --accent: oklch(0.5 0.12 172);
+  --accent-strong: var(--accent);
+  --accent-soft: oklch(0.57 0.12 172 / 12%);
+  --line: oklch(0.9 0 0);
+  --read: #2063b4;
+  --danger: #ba3635;
+  --radius: 0.625rem;
+  --font-display: var(--font-ui);
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .milo-shell {
+    color-scheme: dark;
+    --bg: oklch(0.155 0.003 260);
+    --bg-elevated: oklch(0.185 0.003 260);
+    --bg-soft: oklch(0.23 0.003 260);
+    --sidebar: oklch(0.175 0.003 260);
+    --text: oklch(0.985 0 0);
+    --text-muted: oklch(0.708 0 0);
+    --accent: oklch(0.74 0.12 172);
+    --accent-soft: oklch(0.74 0.12 172 / 14%);
+    --line: oklch(1 0 0 / 12%);
+    --read: #78adf0;
+    --danger: #f18a8a;
+  }
+}
+
+.milo-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 1rem 0.75rem;
+  border-right: 1px solid var(--line);
+  background: var(--sidebar);
+}
+
+.milo-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem 1rem;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.milo-brand span {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 0.375rem;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.75rem;
+}
+
+.milo-sidebar nav {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.milo-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.milo-sidebar a:hover,
+.milo-sidebar a[aria-current] {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.milo-sidebar a[aria-current] .icon {
+  color: var(--accent);
+}
+
+.milo-sidebar .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.milo-shell .milo-main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  padding: clamp(0.85rem, 2.5vw, 1.75rem);
+}
+
+.milo-shell h1 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  line-height: 1.2;
+}
+
+.milo-shell .btn {
+  transform: none;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.milo-shell .btn-primary {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.milo-shell .btn-ghost {
+  border-color: var(--line);
+  background: var(--bg-elevated);
+}
+
+.milo-shell .btn-ghost:hover {
+  background: var(--bg-soft);
+}
+
+.milo-shell .btn-danger-ghost {
+  color: var(--danger);
+}
+
+.milo-shell .field :is(input, select, textarea) {
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.milo-shell .field :is(input, select, textarea):focus {
+  border-color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .milo-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .milo-sidebar {
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    gap: 0.25rem;
+    padding: calc(0.45rem + env(safe-area-inset-top)) 0.6rem 0.45rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .milo-brand {
+    padding: 0.25rem;
+  }
+
+  .milo-sidebar nav {
+    display: flex;
+  }
+}
+
 .journal {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.milo-shell:has(.journal.journal-calendar-view) .milo-main {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.journal.journal-calendar-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.journal.journal-calendar-view > .journal-calendar {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .milo-shell:has(.journal.journal-calendar-view) .milo-main {
+    padding-block: 0.55rem;
+  }
+
+  .journal.journal-calendar-view {
+    gap: 0.55rem;
+  }
 }
 
 .journal-header,
@@ -9,27 +212,81 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
 .journal-actions {
   justify-content: flex-start;
 }
 
-.journal-actions:has(.field) {
-  align-items: end;
+.journal-delete-trade {
+  margin-inline-start: auto;
+}
+
+.journal-header .muted {
+  margin-top: 0.1rem;
+  font-size: 0.82rem;
+}
+
+.journal-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.journal-toolbar .journal-views {
+  justify-content: flex-start;
+  gap: 0.4rem;
+}
+
+.journal-toolbar .btn {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.journal-toolbar .journal-new-trade {
+  justify-self: end;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+@media (max-width: 479px) {
+  .journal-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journal-toolbar .journal-views {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .journal-toolbar .journal-views .btn {
+    padding-inline: 0.35rem;
+  }
 }
 
 .journal-panel {
   min-width: 0;
-  padding: clamp(0.9rem, 3vw, 1.5rem);
+  padding: clamp(0.75rem, 2vw, 1.05rem);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius);
   background: var(--bg-elevated);
 }
 
 .journal-panel h2 {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+}
+
+.journal-sign-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
 }
 
 .journal-form,
@@ -49,6 +306,10 @@
 .journal-form h2,
 .journal-summary {
   margin-bottom: 0;
+}
+
+.journal-form h2 {
+  scroll-margin-top: 4rem;
 }
 
 .journal-grid {
@@ -92,38 +353,124 @@
   gap: 0.55rem;
 }
 
-.journal-preview {
-  max-width: 100%;
-  max-height: 30rem;
-  object-fit: contain;
+.journal-summary {
+  margin-top: 0.75rem;
 }
 
-.journal-table-wrap {
-  overflow-x: auto;
+.journal-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  align-items: end;
+  gap: 0.6rem;
 }
 
-.journal-table {
-  width: 100%;
-  border-collapse: collapse;
+.journal-trades {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  list-style: none;
+}
+
+.journal-trade {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.journal-trade h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+}
+
+.journal-outcome {
+  border-radius: 0.375rem;
+  padding: 0.2rem 0.4rem;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.journal-pnl {
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
 }
 
-.journal-table th,
-.journal-table td {
-  padding: 0.7rem 0.55rem;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
+.journal-pnl.is-positive {
+  color: var(--read);
 }
 
-.journal-table time,
-.journal-table button {
-  white-space: nowrap;
+.journal-pnl.is-negative {
+  color: var(--danger);
 }
 
-.journal-table small {
-  display: block;
+.journal-trade-details,
+.journal-trade-details div,
+.journal-screenshots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.journal-trade-details {
+  margin: 0;
+  column-gap: 1rem;
+}
+
+.journal-trade-details:empty {
+  display: none;
+}
+
+.journal-trade-details dt {
   color: var(--text-muted);
+}
+
+.journal-trade-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.milo-shell .journal-screenshot {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.journal-screenshot-dialog {
+  width: min(64rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.journal-screenshot-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.journal-screenshot-dialog .journal-header {
+  margin-bottom: 0.75rem;
+}
+
+.journal-gallery-nav {
+  margin-bottom: 0.75rem;
+}
+
+.journal-preview {
+  width: 100%;
+  max-height: 64dvh;
+  object-fit: contain;
+}
+
+.journal-screenshot-preview > a {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--accent-strong);
 }
 
 .journal-option-list {

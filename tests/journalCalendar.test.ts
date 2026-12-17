@@ -102,13 +102,15 @@ test('keeps losses negative and adds mixed days in cents', () => {
   assert.equal(monthOutcome(calendar), 'loss')
 })
 
-test('builds full Monday-to-Sunday weeks and keeps spillovers in the week net', () => {
+test('totals Monday through Friday, including spillovers but excluding weekends', () => {
   const calendar = buildMonthCalendar(
     [
       { trade_date: '2026-11-30', pnl_usd: 10 },
       { trade_date: '2026-12-02', pnl_usd: 20 },
       { trade_date: '2026-12-31', pnl_usd: 5 },
-      { trade_date: '2027-01-02', pnl_usd: -15 },
+      { trade_date: '2027-01-01', pnl_usd: -15 },
+      { trade_date: '2026-12-05', pnl_usd: 100 },
+      { trade_date: '2026-12-06', pnl_usd: 100 },
     ],
     2026,
     12,
@@ -116,11 +118,11 @@ test('builds full Monday-to-Sunday weeks and keeps spillovers in the week net', 
 
   assert.equal(calendar.weeks.length, 5)
   assert.equal(calendar.weeks[0].startKey, '2026-11-30')
-  assert.equal(calendar.weeks[0].endKey, '2026-12-06')
+  assert.equal(calendar.weeks[0].endKey, '2026-12-04')
   assert.equal(calendar.weeks[0].netCents, 3000)
   assert.equal(calendar.weeks[0].tradeCount, 2)
   assert.equal(calendar.weeks[4].startKey, '2026-12-28')
-  assert.equal(calendar.weeks[4].endKey, '2027-01-03')
+  assert.equal(calendar.weeks[4].endKey, '2027-01-01')
   assert.equal(calendar.weeks[4].netCents, -1000)
 
   // The month total is calendar-month only, even though the weekly nets spill over.
@@ -129,7 +131,9 @@ test('builds full Monday-to-Sunday weeks and keeps spillovers in the week net', 
   assert.equal(formatSignedUsd(calendar.monthNetCents), '+$25.00')
   assert.equal(monthOutcome(calendar), 'profit')
 
-  const spillover = findDay(calendar, '2027-01-02')
+  assert.equal(findDay(calendar, '2026-12-05'), undefined)
+  assert.equal(findDay(calendar, '2026-12-06'), undefined)
+  const spillover = findDay(calendar, '2027-01-01')
   assert.ok(spillover)
   assert.equal(spillover.inMonth, false)
   assert.equal(spillover.netCents, -1500)
@@ -163,54 +167,53 @@ test('shows no trades in a month separately from a break-even month', () => {
   assert.equal(monthOutcome(otherMonth), 'empty')
 })
 
-test('aligns the grid to Monday and keeps timezone-sensitive dates on their day', () => {
+test('starts on the first trading week when the month begins on a weekend', () => {
   const march = buildMonthCalendar(
     [
-      { trade_date: '2026-03-08', pnl_usd: 12.34 },
-      { trade_date: '2026-03-29', pnl_usd: -5.67 },
+      { trade_date: '2026-03-09', pnl_usd: 12.34 },
+      { trade_date: '2026-03-30', pnl_usd: -5.67 },
     ],
     2026,
     3,
   )
 
-  // March 2026 starts on a Sunday and ends on a Tuesday: six full weeks.
-  assert.equal(march.weeks.length, 6)
-  assert.equal(march.weeks[0].startKey, '2026-02-23')
-  assert.equal(march.weeks[0].endKey, '2026-03-01')
-  assert.equal(march.weeks[5].startKey, '2026-03-30')
-  assert.equal(march.weeks[5].endKey, '2026-04-05')
+  assert.equal(march.weeks.length, 5)
+  assert.equal(march.weeks[0].startKey, '2026-03-02')
+  assert.equal(march.weeks[0].endKey, '2026-03-06')
+  assert.equal(march.weeks[4].startKey, '2026-03-30')
+  assert.equal(march.weeks[4].endKey, '2026-04-03')
 
   for (const week of march.weeks) {
-    assert.equal(week.days.length, 7)
+    assert.equal(week.days.length, 5)
     assert.deepEqual(
       week.days.map((day) => day.weekdayIndex),
-      [0, 1, 2, 3, 4, 5, 6],
+      [0, 1, 2, 3, 4],
     )
   }
 
-  const dstStart = findDay(march, '2026-03-08')
+  const dstStart = findDay(march, '2026-03-09')
   assert.ok(dstStart)
   assert.equal(dstStart.year, 2026)
   assert.equal(dstStart.month, 3)
-  assert.equal(dstStart.day, 8)
+  assert.equal(dstStart.day, 9)
   assert.equal(dstStart.netCents, 1234)
 
-  const dstEnd = findDay(march, '2026-03-29')
+  const dstEnd = findDay(march, '2026-03-30')
   assert.ok(dstEnd)
-  assert.equal(dstEnd.day, 29)
+  assert.equal(dstEnd.day, 30)
   assert.equal(dstEnd.netCents, -567)
 })
 
 test('keeps the same date keys when the next month is viewed', () => {
   const trades = [
     { trade_date: '2026-12-31', pnl_usd: 10 },
-    { trade_date: '2027-01-02', pnl_usd: -15 },
+    { trade_date: '2027-01-01', pnl_usd: -15 },
   ]
   const december = buildMonthCalendar(trades, 2026, 12)
   const january = buildMonthCalendar(trades, 2027, 1)
 
   const decemberDay = findDay(december, '2026-12-31')
-  const januaryDay = findDay(january, '2027-01-02')
+  const januaryDay = findDay(january, '2027-01-01')
   assert.ok(decemberDay)
   assert.ok(januaryDay)
   assert.equal(decemberDay.inMonth, true)
@@ -220,7 +223,7 @@ test('keeps the same date keys when the next month is viewed', () => {
 
   assert.equal(december.monthNetCents, 1000)
   assert.equal(january.monthNetCents, -1500)
-  assert.equal(formatWeekRange(december.weeks[4].startKey, december.weeks[4].endKey), '28 dic 2026 – 3 ene 2027')
+  assert.equal(formatWeekRange(december.weeks[4].startKey, december.weeks[4].endKey), '28 dic 2026 – 1 ene 2027')
 })
 
 test('ignores unusable rows instead of corrupting the totals', () => {

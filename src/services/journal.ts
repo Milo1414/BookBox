@@ -89,6 +89,7 @@ export async function saveJournalTrade(
   userId: string,
   trade: JournalTrade,
   files: { file: File; kind: string }[],
+  isExisting: boolean,
 ): Promise<JournalTrade> {
   const client = requireClient()
   if (!UUID_PATTERN.test(userId) || !UUID_PATTERN.test(trade.id)) {
@@ -121,14 +122,15 @@ export async function saveJournalTrade(
     throw error
   }
 
-  const result = await client
-    .from('journal_trades')
-    .upsert(
-      { ...trade, user_id: userId, screenshots: [...trade.screenshots, ...uploaded] },
-      { onConflict: 'user_id,id' },
-    )
+  const table = client.from('journal_trades')
+  const payload = { ...trade, user_id: userId, screenshots: [...trade.screenshots, ...uploaded] }
+  // An editor from a stale tab must not recreate a deleted operation.
+  const write = isExisting
+    ? table.update(payload).eq('user_id', userId).eq('id', trade.id)
+    : table.upsert(payload, { onConflict: 'user_id,id' })
+  const result = await write
     .select(TRADE_COLUMNS)
-    .single<JournalTrade>()
+    .maybeSingle<JournalTrade>()
 
   if (result.error) {
     // A lost response can leave a committed row. Only a confirmed database rejection permits cleanup.
@@ -138,7 +140,30 @@ export async function saveJournalTrade(
     }
     throw new Error('No se pudo confirmar el guardado. Vuelve a cargar el diario antes de reintentar.', { cause: result.error })
   }
+  if (!result.data) {
+    await cleanupUploads()
+    throw new Error('La operación ya no está disponible. Vuelve a cargar el journal.')
+  }
   return result.data
+}
+
+export async function deleteJournalTrade(userId: string, tradeId: string): Promise<void> {
+  const client = requireClient()
+  const { data, error } = await client
+    .from('journal_trades')
+    .delete()
+    .eq('user_id', userId)
+    .eq('id', tradeId)
+    .select('screenshots')
+    .maybeSingle<Pick<JournalTrade, 'screenshots'>>()
+  if (error) throw new Error('No se pudo eliminar la operación. Intenta nuevamente.', { cause: error })
+
+  const directory = `${userId.toLowerCase()}/${tradeId.toLowerCase()}/`
+  const paths = data?.screenshots.map(({ path }) => path).filter((path) => path.startsWith(directory))
+  if (paths?.length) {
+    // Storage only permits removing these files after the row no longer references them.
+    await client.storage.from(SCREENSHOT_BUCKET).remove(paths).catch(() => undefined)
+  }
 }
 
 export async function getJournalOptions(userId: string): Promise<JournalOptions | null> {

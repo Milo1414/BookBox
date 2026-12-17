@@ -8,15 +8,15 @@ import { LoginModal } from './LoginModal'
 import { SearchOverlay } from './SearchOverlay'
 
 interface NavbarProps {
-  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'journal' | 'other'
+  current: 'home' | 'library' | 'wishlist' | 'discover' | 'profile' | 'other'
 }
 
 const links = [
-  { id: 'home' as const, href: '/', label: 'Inicio' },
+  { id: 'home' as const, href: '/bookbox', label: 'Inicio' },
   { id: 'library' as const, href: '/biblioteca', label: 'Biblioteca' },
   { id: 'wishlist' as const, href: '/deseados', label: 'Deseados' },
   { id: 'discover' as const, href: '/descubrir', label: 'Descubrir' },
-  { id: 'journal' as const, href: '/journal', label: 'Journal' },
+  { id: 'journal' as const, href: '/', label: 'Milo OS' },
 ]
 
 export function Navbar({ current }: NavbarProps) {
@@ -29,10 +29,10 @@ export function Navbar({ current }: NavbarProps) {
     <header className="navbar">
       <a
         className="brand"
-        href="/"
+        href="/bookbox"
         onClick={(event) => {
           event.preventDefault()
-          navigate('/')
+          navigate('/bookbox')
         }}
       >
         <img className="brand-icon" src="/Interfaz/logo-icon.png" alt="" />

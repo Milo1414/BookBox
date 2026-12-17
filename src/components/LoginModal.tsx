@@ -4,9 +4,10 @@ import { friendlyError } from '../lib/errors'
 
 interface LoginModalProps {
   onClose: () => void
+  description?: string
 }
 
-export function LoginModal({ onClose }: LoginModalProps) {
+export function LoginModal({ onClose, description = 'Solo el administrador puede modificar la biblioteca.' }: LoginModalProps) {
   const { signIn } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,7 +32,7 @@ export function LoginModal({ onClose }: LoginModalProps) {
     <div className="dialog-backdrop" role="presentation" onClick={onClose}>
       <form className="dialog" role="dialog" aria-modal="true" aria-labelledby="login-title" onClick={(event) => event.stopPropagation()} onSubmit={onSubmit}>
         <h2 id="login-title">Ingresar</h2>
-        <p className="muted">Solo el administrador puede modificar la biblioteca.</p>
+        <p className="muted">{description}</p>
         <label className="field">
           <span>Correo</span>
           <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />

@@ -34,10 +34,12 @@ La sección **Journal** usa la misma cuenta de Supabase que la biblioteca.
 Para probarla, aplica `supabase/migrations/006_trading_journal.sql` en un Supabase
 de desarrollo con Storage habilitado y configura las variables de entorno para ese proyecto.
 La migración crea tablas del journal y un bucket privado para las capturas.
+Aplica también `supabase/migrations/20261217005148_journal_trade_delete.sql`
+para habilitar la eliminación de operaciones.
 
 Registra cada operación con su P/L realizado en USD: positivo para ganancia,
 negativo para pérdida y cero para break-even. El calendario suma los importes
-por fecha de operación, semana de lunes a domingo y mes calendario. El campo
+por día, semana y mes; solo incluye operaciones de lunes a viernes. El campo
 ToE conserva la hora que ingresaste, sin convertirla a otra zona horaria.
 
 ## Configurar Supabase desde cero

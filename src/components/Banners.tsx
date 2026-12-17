@@ -1,12 +1,12 @@
 import { useLibrary } from '../context/LibraryContext'
 import { friendlyError } from '../lib/errors'
 
-export function OfflineBanner() {
+export function OfflineBanner({ message = 'Sin conexión. Podés seguir mirando la biblioteca. Los cambios necesitan internet.' }: { message?: string }) {
   const { online } = useLibrary()
   if (online) return null
   return (
     <div className="banner banner-offline" role="status">
-      Sin conexión. Podés seguir mirando la biblioteca. Los cambios necesitan internet.
+      {message}
     </div>
   )
 }
